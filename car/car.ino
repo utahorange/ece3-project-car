@@ -191,11 +191,17 @@ void loop() {
         start_car = false; // stop car for now
       }
     } else if (is_white) {
-      digitalWrite(left_dir_pin,HIGH);
-      digitalWrite(right_dir_pin,HIGH);
-      analogWrite(left_pwm_pin, DEFAULT_SPEED);
-      analogWrite(right_pwm_pin, DEFAULT_SPEED);
-  
+     if (prev_fused_sensors > 0) {
+        // Search toward positive-weight side
+        digitalWrite(left_dir_pin, HIGH);
+        digitalWrite(right_dir_pin, LOW);
+      } else {
+        // Search toward negative-weight side
+        digitalWrite(left_dir_pin, LOW);
+        digitalWrite(right_dir_pin, HIGH);
+      }
+      analogWrite(left_pwm_pin, TURN_SPEED);
+      analogWrite(right_pwm_pin, TURN_SPEED); 
     } else {
       // digitalWrite(LED_RF, HIGH);
       // delay(250);
