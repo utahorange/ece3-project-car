@@ -15,7 +15,7 @@ const int LED_RF = 41;
 #define NUM_SAMPLES 5
 #define NUM_SENSORS 8
 #define DEFAULT_SPEED 80 
-#define TURN_SPEED 60 
+#define TURN_SPEED 80 
 #define U_TURN_SPEED 100
 
 uint32_t calibrations[2][NUM_SENSORS] = {
