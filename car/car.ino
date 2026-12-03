@@ -200,8 +200,8 @@ void loop() {
         digitalWrite(left_dir_pin, LOW);
         digitalWrite(right_dir_pin, HIGH);
       }
-      analogWrite(left_pwm_pin, TURN_SPEED);
-      analogWrite(right_pwm_pin, TURN_SPEED); 
+      analogWrite(left_pwm_pin, TURN_SPEED * 3/2);
+      analogWrite(right_pwm_pin, TURN_SPEED * 3/2); 
     } else {
       // digitalWrite(LED_RF, HIGH);
       // delay(250);
