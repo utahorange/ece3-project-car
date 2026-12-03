@@ -14,7 +14,7 @@ const int LED_RF = 41;
 
 #define NUM_SAMPLES 5
 #define NUM_SENSORS 8
-#define DEFAULT_SPEED 80 
+#define DEFAULT_SPEED 100 
 #define TURN_SPEED 80 
 #define U_TURN_SPEED 100
 
@@ -66,7 +66,7 @@ bool check_black() {
     uint8_t num = 0;
     for (uint8_t i = 0; i < NUM_SENSORS; i++)
     {
-      if (calibrated_sensor[i] > 800) {
+      if (calibrated_sensor[i] > 600) {
         num++; 
       }
     }
@@ -146,25 +146,11 @@ void loop() {
       summed_values[i] += sensor_values[i];
     }
   }
-
-  // Serial.print("sensor_values: ");
-  // for (uint8_t i = 0; i < NUM_SENSORS; i++)
-  // {
-  //   sensor_values[i] = summed_values[i] / NUM_SAMPLES;
-  //   Serial.print(sensor_values[i]);
-  //   Serial.print(" ");
-  // }
-  // Serial.print("\n");
-
+  for (uint8_t i = 0; i < NUM_SENSORS; i++) {
+    sensor_values[i] = summed_values[i] / NUM_SAMPLES;
+  }
+  
   sensor_calibrate();
-
-  // Serial.print("calibrated_sensor: ");
-  // for (uint8_t i = 0; i < NUM_SENSORS; i++)
-  // {
-  //   Serial.print(calibrated_sensor[i]);
-  //   Serial.print(" ");
-  // }
-  // Serial.print("\n");
  
   bool is_black = check_black();
   if (is_black == true) {
@@ -223,7 +209,7 @@ void loop() {
         } else {
           basic_speed = TURN_SPEED;
         }
-        kp_constant = basic_speed * 0.5 / 1000;
+        kp_constant = basic_speed * 0.25 / 1000;
         kd_constant = kp_constant / 3;
       } else { // not turning and not on straight
         if (basic_speed >= DEFAULT_SPEED) {
