@@ -14,7 +14,7 @@ const int LED_RF = 41;
 
 #define NUM_SAMPLES 5
 #define NUM_SENSORS 8
-#define DEFAULT_SPEED 80 
+#define DEFAULT_SPEED 100 
 #define TURN_SPEED 60 
 #define U_TURN_SPEED 100
 
@@ -70,7 +70,7 @@ bool check_black() {
         num++; 
       }
     }
-    return (num > 5);
+    return (num > 6);
 }
 
 bool check_white() {
@@ -147,24 +147,7 @@ void loop() {
     }
   }
 
-  // Serial.print("sensor_values: ");
-  // for (uint8_t i = 0; i < NUM_SENSORS; i++)
-  // {
-  //   sensor_values[i] = summed_values[i] / NUM_SAMPLES;
-  //   Serial.print(sensor_values[i]);
-  //   Serial.print(" ");
-  // }
-  // Serial.print("\n");
-
   sensor_calibrate();
-
-  // Serial.print("calibrated_sensor: ");
-  // for (uint8_t i = 0; i < NUM_SENSORS; i++)
-  // {
-  //   Serial.print(calibrated_sensor[i]);
-  //   Serial.print(" ");
-  // }
-  // Serial.print("\n");
  
   bool is_black = check_black();
   if (is_black == true) {
@@ -190,18 +173,27 @@ void loop() {
         digitalWrite(right_nslp_pin,LOW);
         start_car = false; // stop car for now
       }
-    } else if (is_white) {
+    }
+    else if (num_black == 1) {
+      analogWrite(left_pwm_pin, TURN_SPEED * 1/2);
+      analogWrite(right_pwm_pin, TURN_SPEED * 1/2);
+      digitalWrite(left_dir_pin, LOW);
+      digitalWrite(right_dir_pin, LOW);
+    }
+     else if (is_white) {
      if (prev_fused_sensors > 0) {
         // Search toward positive-weight side
         digitalWrite(left_dir_pin, HIGH);
         digitalWrite(right_dir_pin, LOW);
+        analogWrite(left_pwm_pin, TURN_SPEED * 1);
+      analogWrite(right_pwm_pin, TURN_SPEED * 3/2); 
       } else {
         // Search toward negative-weight side
         digitalWrite(left_dir_pin, LOW);
         digitalWrite(right_dir_pin, HIGH);
-      }
       analogWrite(left_pwm_pin, TURN_SPEED * 3/2);
-      analogWrite(right_pwm_pin, TURN_SPEED * 3/2); 
+      analogWrite(right_pwm_pin, TURN_SPEED * 1); }
+      
     } else {
       // digitalWrite(LED_RF, HIGH);
       // delay(250);
@@ -210,10 +202,10 @@ void loop() {
       fused_sensors = sensor_weighting();
       
       if (abs(fused_sensors) < 750) { // speedup
-        if (basic_speed <= 100) {
+        if (basic_speed <= 120) {
           basic_speed = basic_speed * 1.05;
         } else {
-          basic_speed = 100;
+          basic_speed = 120;
         }
         kp_constant = basic_speed * 0.2 / 1000;
         kd_constant = kp_constant * 2;
